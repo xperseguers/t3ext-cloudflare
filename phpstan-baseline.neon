@@ -109,24 +109,6 @@ parameters:
 			path: Classes/ExtensionManager/Configuration.php
 
 		-
-			message: '#^Call to method getPageCacheTags\(\) on an unknown class TYPO3\\CMS\\Frontend\\Controller\\TypoScriptFrontendController\.$#'
-			identifier: class.notFound
-			count: 1
-			path: Classes/Hooks/ContentProcessor.php
-
-		-
-			message: '#^Method Causal\\Cloudflare\\Hooks\\ContentProcessor\:\:sendPageCacheTag\(\) has parameter \$params with no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: Classes/Hooks/ContentProcessor.php
-
-		-
-			message: '#^Parameter \$parentObject of method Causal\\Cloudflare\\Hooks\\ContentProcessor\:\:insertPageIncache\(\) has invalid type TYPO3\\CMS\\Frontend\\Controller\\TypoScriptFrontendController\.$#'
-			identifier: class.notFound
-			count: 2
-			path: Classes/Hooks/ContentProcessor.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 2

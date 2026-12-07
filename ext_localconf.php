@@ -71,13 +71,6 @@ defined('TYPO3') || die();
         }
     }
 
-    if ((bool)($config['enablePurgeByTags'] ?? false)) {
-        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tslib/class.tslib_fe.php']['insertPageIncache'][$_EXTKEY] =
-            \Causal\Cloudflare\Hooks\ContentProcessor::class;
-        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['tslib/class.tslib_fe.php']['contentPostProc-output'][$_EXTKEY] =
-            \Causal\Cloudflare\Hooks\ContentProcessor::class . '->sendPageCacheTag';
-    }
-
     if (!empty($config['apiKey'])) {
         // TYPO3 v11 code only:
         $GLOBALS['TYPO3_CONF_VARS']['BE']['toolbarItems'][] = \Causal\Cloudflare\Backend\ToolbarItems\CloudflareToolbarItem::class;
