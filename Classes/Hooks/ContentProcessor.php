@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -22,7 +23,6 @@ use TYPO3\CMS\Frontend\Controller\TypoScriptFrontendController;
  * Hooks for \TYPO3\CMS\Frontend\Controller\TypoScriptFrontendController.
  *
  * @category    Hooks
- * @package     tx_cloudflare
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   Causal Sàrl
  * @license     https://www.gnu.org/licenses/gpl-3.0.html
@@ -38,8 +38,7 @@ class ContentProcessor
     public function insertPageIncache(
         TypoScriptFrontendController $parentObject,
         int $timeOutTime
-    ): void
-    {
+    ): void {
         $cacheTags = array_unique($parentObject->getPageCacheTags());
 
         if (!empty($cacheTags)) {

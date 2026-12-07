@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -19,16 +20,14 @@ namespace Causal\Cloudflare\Hooks;
 use Causal\Cloudflare\Services\CloudflareService;
 use Causal\Cloudflare\Traits\ConfiguredDomainsTrait;
 use TYPO3\CMS\Backend\Routing\PreviewUriBuilder;
+use TYPO3\CMS\Core\Authentication\AbstractUserAuthentication;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Authentication\AbstractUserAuthentication;
 
 /**
  * Hook for clearing cache on Cloudflare.
  *
  * @category    Hooks
- * @package     TYPO3
- * @subpackage  tx_cloudflare
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   Causal Sàrl
  * @license     https://www.gnu.org/licenses/gpl-3.0.html
@@ -146,14 +145,14 @@ class TCEmain
 
         foreach ($domains as $domain) {
             try {
-                list($identifier, $zoneName) = explode('|', $domain, 2);
+                [$identifier, $zoneName] = explode('|', $domain, 2);
                 $ret = $this->cloudflareService->send('/zones/' . $identifier . '/purge_cache', [
                     'purge_everything' => true,
                 ], 'DELETE');
                 if (!is_array($ret)) {
                     $ret = [
                         'success' => false,
-                        'errors' => []
+                        'errors' => [],
                     ];
                 }
 
@@ -199,8 +198,7 @@ class TCEmain
     protected function purgeIndividualFileByUrl(
         ?AbstractUserAuthentication $beUser = null,
         string $url = ''
-    ): void
-    {
+    ): void {
         $domains = $this->getDomains();
 
         $domain = null;
@@ -213,7 +211,7 @@ class TCEmain
                 $zoneName = $domainParts[$size - 2] . '.' . $domainParts[$size - 1];
 
                 foreach ($domains as $domain) {
-                    list($identifier, $z) = explode('|', $domain, 2);
+                    [$identifier, $z] = explode('|', $domain, 2);
                     if ($z === $zoneName) {
                         $zoneIdentifier = $identifier;
                         break;
@@ -255,20 +253,19 @@ class TCEmain
     protected function purgeIndividualFileByCacheTag(
         ?AbstractUserAuthentication $beUser = null,
         string $cacheTag = ''
-    ): void
-    {
+    ): void {
         $domains = $this->getDomains();
 
         foreach ($domains as $domain) {
             try {
-                list($identifier, $zoneName) = explode('|', $domain, 2);
+                [$identifier, $zoneName] = explode('|', $domain, 2);
                 $ret = $this->cloudflareService->send('/zones/' . $identifier . '/purge_cache', [
                     'tags' => [$cacheTag],
                 ], 'DELETE');
                 if (!is_array($ret)) {
                     $ret = [
                         'success' => false,
-                        'errors' => []
+                        'errors' => [],
                     ];
                 }
 

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -24,8 +25,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * Service to talk to Cloudflare.
  *
  * @category    Services
- * @package     TYPO3
- * @subpackage  tx_cloudflare
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   Causal Sàrl
  * @license     https://www.gnu.org/licenses/gpl-3.0.html
@@ -62,8 +61,7 @@ class CloudflareService implements SingletonInterface
         string $route,
         array $parameters = [],
         string $request = 'GET'
-    ): array
-    {
+    ): array {
         if (!trim($this->config['apiKey'])) {
             throw new \RuntimeException('Cannot clear cache on Cloudflare: Invalid apiKey for EXT:cloudflare', 1337770232);
         }
@@ -143,8 +141,7 @@ class CloudflareService implements SingletonInterface
         string $url,
         array $headers,
         array $data
-    ): array
-    {
+    ): array {
         $ch = curl_init();
 
         if ($method === 'GET') {

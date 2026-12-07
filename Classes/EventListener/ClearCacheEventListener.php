@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -29,8 +30,7 @@ class ClearCacheEventListener
 
     public function __construct(
         CloudflareService $cloudflareService
-    )
-    {
+    ) {
         $this->cloudflareService = $cloudflareService;
     }
 

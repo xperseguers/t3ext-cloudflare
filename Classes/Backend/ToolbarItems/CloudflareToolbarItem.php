@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -18,26 +19,24 @@ namespace Causal\Cloudflare\Backend\ToolbarItems;
 
 use Causal\Cloudflare\Services\CloudflareService;
 use Causal\Cloudflare\Traits\ConfiguredDomainsTrait;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Toolbar\ToolbarItemInterface;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Imaging\Icon;
+use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Imaging\IconFactory;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Toolbar Menu handler.
  *
  * @category    Toolbar Items
- * @package     TYPO3
- * @subpackage  tx_cloudflare
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   Causal Sàrl
  * @license     https://www.gnu.org/licenses/gpl-3.0.html
@@ -57,8 +56,7 @@ class CloudflareToolbarItem implements ToolbarItemInterface
     public function __construct(
         PageRenderer $pageRenderer,
         CloudflareService $cloudflareService
-    )
-    {
+    ) {
         $this->pageRenderer = $pageRenderer;
         $this->cloudflareService = $cloudflareService;
 
@@ -114,7 +112,7 @@ class CloudflareToolbarItem implements ToolbarItemInterface
         $domains = $this->getDomains();
         if (!empty($domains)) {
             foreach ($domains as $domain) {
-                list($identifier, ) = explode('|', $domain, 2);
+                [$identifier] = explode('|', $domain, 2);
                 try {
                     $ret = $this->cloudflareService->send('/zones/' . $identifier);
 
@@ -242,8 +240,7 @@ class CloudflareToolbarItem implements ToolbarItemInterface
         string $iconName,
         array $options,
         ?string $alternativeMarkupIdentifier = null
-    ): string
-    {
+    ): string {
         /** @var IconFactory $iconFactory */
         static $iconFactory = null;
 
@@ -255,7 +252,7 @@ class CloudflareToolbarItem implements ToolbarItemInterface
             ? \TYPO3\CMS\Core\Imaging\IconSize::SMALL
             : \TYPO3\CMS\Core\Imaging\Icon::SIZE_SMALL;
         $icon = $iconFactory->getIcon($iconName, $iconSize)->render($alternativeMarkupIdentifier);
-        if (strpos($icon, '<img ') !== false) {
+        if (str_contains($icon, '<img ')) {
             $icon = str_replace('<img ', '<img title="' . htmlspecialchars($options['title']) . '" ', $icon);
         }
 

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -28,8 +29,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * Configuration class for the TYPO3 Extension Manager.
  *
  * @category    Extension Manager
- * @package     TYPO3
- * @subpackage  tx_cloudflare
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   Causal Sàrl
  * @license     https://www.gnu.org/licenses/gpl-3.0.html

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /*
@@ -18,8 +19,6 @@ namespace Causal\Cloudflare\Controller;
 
 use Causal\Cloudflare\Services\CloudflareService;
 use Causal\Cloudflare\Traits\ConfiguredDomainsTrait;
-use Psr\Http\Message\ResponseInterface;
-use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -28,8 +27,6 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
  * Dashboard controller.
  *
  * @category    Controller
- * @package     TYPO3
- * @subpackage  tx_cloudflare
  * @author      Xavier Perseguers <xavier@causal.ch>
  * @copyright   Causal Sàrl
  * @license     https://www.gnu.org/licenses/gpl-3.0.html
@@ -47,14 +44,13 @@ class DashboardController extends ActionController
      */
     public function __construct(
         CloudflareService $cloudflareService
-    )
-    {
+    ) {
         $this->cloudflareService = $cloudflareService;
 
         $domains = $this->getDomains();
         $this->zones = [];
         foreach ($domains as $domain) {
-            list($identifier, $zone) = explode('|', $domain);
+            [$identifier, $zone] = explode('|', $domain);
             $this->zones[$identifier] = $zone;
         }
     }
