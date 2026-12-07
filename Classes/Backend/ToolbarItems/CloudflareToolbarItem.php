@@ -329,6 +329,7 @@ class CloudflareToolbarItem implements ToolbarItemInterface
         $zone = $params['zone'] ?? null;
         $active = (bool)($params['active'] ?? false);
 
+        $ret = [];
         try {
             $ret = $this->cloudflareService->send('/zones/' . $zone . '/settings/development_mode', [
                 'value' => $active ? 'on' : 'off',
@@ -338,7 +339,7 @@ class CloudflareToolbarItem implements ToolbarItemInterface
         }
 
         return new JsonResponse([
-            'success' => $ret['success'] === true,
+            'success' => ($ret['success'] ?? false) === true,
         ]);
     }
 
