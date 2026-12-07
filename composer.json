@@ -39,13 +39,13 @@
   },
   "extra": {
     "branch-alias": {
-      "dev-master": "2.7.x-dev",
+      "dev-master": "2.8.x-dev",
       "dev-typo3/v11": "2.5.x-dev",
       "dev-typo3/v8": "2.3.x-dev"
     },
     "typo3/cms": {
       "extension-key": "cloudflare",
-      "version": "2.7.0",
+      "version": "2.8.0-dev",
       "Package": {
         "providesPackages": {}
       }
