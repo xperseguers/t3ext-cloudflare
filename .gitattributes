@@ -1,0 +1,7 @@
+* text=auto
+
+/.* export-ignore
+/Build export-ignore
+/Documentation export-ignore
+/Tests export-ignore
+/phpstan.dist.neon export-ignore

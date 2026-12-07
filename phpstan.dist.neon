@@ -1,0 +1,16 @@
+includes:
+    # Baseline of pre-existing errors: new code must be clean, the backlog
+    # can be burned down over time. Analysis runs against the latest TYPO3
+    # version, hence the baseline contains code dedicated to older versions.
+    # Regenerate with:
+    #   composer stan -- --generate-baseline phpstan-baseline.neon
+    - phpstan-baseline.neon
+
+parameters:
+    phpVersion: 80100
+    level: 6
+    bootstrapFiles:
+        - Build/phpstan-bootstrap.php
+    paths:
+        - Classes/
+    treatPhpDocTypesAsCertain: false
