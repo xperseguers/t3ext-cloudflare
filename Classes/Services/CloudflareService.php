@@ -108,6 +108,19 @@ class CloudflareService implements SingletonInterface
     }
 
     /**
+     * Sends a query to the Cloudflare GraphQL Analytics API.
+     *
+     * @param string $query
+     * @param array<string, mixed> $variables
+     * @return array<string, mixed> JSON payload returned by Cloudflare (with "data" and "errors")
+     * @throws \RuntimeException
+     */
+    public function graphql(string $query, array $variables = []): array
+    {
+        return $this->send('/graphql', ['query' => $query, 'variables' => $variables], 'POST');
+    }
+
+    /**
      * Sorts $data using a given sorting key from $data['result'].
      *
      * @param array $data

@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace Causal\Cloudflare\Controller;
 
+use Causal\Cloudflare\Services\AnalyticsService;
 use Causal\Cloudflare\Services\CloudflareService;
 use Causal\Cloudflare\Traits\ConfiguredDomainsTrait;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -43,7 +44,8 @@ class DashboardController extends ActionController
      * @param CloudflareService $cloudflareService
      */
     public function __construct(
-        CloudflareService $cloudflareService
+        CloudflareService $cloudflareService,
+        protected readonly AnalyticsService $analyticsService
     ) {
         $this->cloudflareService = $cloudflareService;
 
@@ -88,10 +90,11 @@ class DashboardController extends ActionController
         if (!isset($availablePeriods[$since])) {
             $since = key($availablePeriods);
         }
-        $cfData = $this->cloudflareService->send('/zones/' . $zone . '/analytics/dashboard', ['since' => -$since]);
-        if (!$cfData['success']) {
+        $analytics = $this->analyticsService->getAnalytics($zone, (int)$since);
+        if ($analytics === null) {
             $this->returnAjax(null);
         }
+        $cfData = ['result' => $analytics];
 
         $data = [
             'periods' => $availablePeriods,

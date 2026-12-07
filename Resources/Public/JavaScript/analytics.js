@@ -84,6 +84,10 @@ CloudflareAnalytics = {
                 item[type] = 0;
             });
             $.each(object.threats.type, function (type, threat) {
+                if (!threats[type]) {
+                    // Threat type unknown to the legacy list (GraphQL API)
+                    threats[type] = {'enable': false, 'color': '#' + ((parseInt(type.split('').reduce(function (h, c) { return (h * 31 + c.charCodeAt(0)) | 0; }, 7)) >>> 0) % 0xffffff).toString(16).padStart(6, '0'), 'name': ''};
+                }
                 item[type] = threat.all;
                 threats[type].name = threat.name;
                 threats[type].enable = true;
