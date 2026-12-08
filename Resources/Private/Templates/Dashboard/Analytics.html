@@ -1,23 +1,10 @@
-<f:layout name="Default"/>
+<f:layout name="{layout}"/>
 
-<f:section name="content">
+<f:section name="Content">
 
-    <div class="header">
-        <div class="left">
-            <f:if condition="{zones -> f:count()} > 1">
-                <f:then>
-                    <f:form.select id="zone" options="{zones}"/>
-                </f:then>
-                <f:else>
-                    <h1>{defaultZone}</h1>
-                    <input type="hidden" id="zone" value="{defaultIdentifier}"/>
-                </f:else>
-            </f:if>
-        </div>
-        <div class="right">
-            <f:form.select id="period" options="{periods}" value="1440"/>
-        </div>
-    </div>
+    <f:asset.css identifier="cloudflare-dashboard" href="EXT:cloudflare/Resources/Public/Css/dashboard.css"/>
+
+    <div id="cloudflare-analytics" data-config="{config -> f:format.json() -> f:format.htmlspecialchars()}">
 
     <section class="tab-container">
         <ul class="tabs">
@@ -61,19 +48,8 @@
 
     </section>
 
-    <!-- amCharts javascript code -->
-    <script type="text/javascript">
-        // Initialize the dashboard's actions and labels
-        var dataUrl = "{f:uri.action(controller:'Dashboard', action:'ajaxAnalytics', arguments:{zone: '_ZONE_', since: '_SINCE_'}) -> f:format.raw()}";
+    <f:be.pageRenderer includeJavaScriptModules="{0: '@causal/cloudflare/analytics.js'}"/>
 
-        CloudflareAnalytics.labels.requests = "{f:translate(key:'dashboard.requests')}";
-        CloudflareAnalytics.labels.bandwidth = "{f:translate(key:'dashboard.bandwidth')}";
-        CloudflareAnalytics.labels.uniques = "{f:translate(key:'dashboard.uniques')}";
-        CloudflareAnalytics.labels.threats = "{f:translate(key:'dashboard.threats')}";
-        CloudflareAnalytics.labels.cached = "{f:translate(key:'dashboard.cached')}";
-        CloudflareAnalytics.labels.uncached = "{f:translate(key:'dashboard.uncached')}";
-        CloudflareAnalytics.labels.encrypted = "{f:translate(key:'dashboard.encrypted')}";
-        CloudflareAnalytics.labels.unencrypted = "{f:translate(key:'dashboard.unencrypted')}";
-    </script>
+    </div>
 
 </f:section>
