@@ -49,12 +49,6 @@ parameters:
 			path: Classes/Controller/DashboardController.php
 
 		-
-			message: '#^Method Causal\\Cloudflare\\Controller\\DashboardController\:\:analyticsAction\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: Classes/Controller/DashboardController.php
-
-		-
 			message: '#^Method Causal\\Cloudflare\\Controller\\DashboardController\:\:getAvailablePeriods\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

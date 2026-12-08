@@ -17,9 +17,14 @@ declare(strict_types=1);
 
 namespace Causal\Cloudflare\Controller;
 
+use Causal\Cloudflare\Backend\Template\UnwrappedHtmlButton;
 use Causal\Cloudflare\Services\AnalyticsService;
 use Causal\Cloudflare\Services\CloudflareService;
 use Causal\Cloudflare\Traits\ConfiguredDomainsTrait;
+use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Backend\Template\Components\ButtonBar;
+use TYPO3\CMS\Backend\Template\ModuleTemplate;
+use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -45,7 +50,8 @@ class DashboardController extends ActionController
      */
     public function __construct(
         CloudflareService $cloudflareService,
-        protected readonly AnalyticsService $analyticsService
+        protected readonly AnalyticsService $analyticsService,
+        protected readonly ModuleTemplateFactory $moduleTemplateFactory
     ) {
         $this->cloudflareService = $cloudflareService;
 
@@ -59,19 +65,75 @@ class DashboardController extends ActionController
 
     /**
      * Default action: analytics.
+     *
+     * @return ResponseInterface
      */
-    public function analyticsAction()
+    public function analyticsAction(): ResponseInterface
     {
         $defaultIdentifier = null;
         if (!empty($this->zones)) {
             $defaultIdentifier = key($this->zones);
         }
-        $this->view->assignMultiple([
-            'zones' => $this->zones,
-            'defaultIdentifier' => $defaultIdentifier,
-            'defaultZone' => $defaultIdentifier !== null ? $this->zones[$defaultIdentifier] : null,
-            'periods' => $this->getAvailablePeriods($defaultIdentifier),
-        ]);
+        $periods = $this->getAvailablePeriods($defaultIdentifier);
+        $variables = [
+            'layout' => 'Default',
+            'config' => [
+                'dataUrl' => $this->uriBuilder->reset()->uriFor('ajaxAnalytics', ['zone' => '_ZONE_', 'since' => '_SINCE_'], 'Dashboard'),
+                'labels' => array_combine(
+                    $labelKeys = ['requests', 'bandwidth', 'uniques', 'threats', 'cached', 'uncached', 'encrypted', 'unencrypted'],
+                    array_map(fn(string $key): string => $this->sL('dashboard.' . $key), $labelKeys)
+                ),
+            ],
+        ];
+
+        $moduleTemplate = $this->moduleTemplateFactory->create($this->request);
+        $moduleTemplate->setTitle('Cloudflare Analytics');
+        $this->addDocHeaderControls($moduleTemplate, $defaultIdentifier, $periods);
+
+        if (method_exists($moduleTemplate, 'setContent')) { // @phpstan-ignore function.impossibleType
+            // TYPO3 v12: the extbase view renders the content, wrapped by the module template
+            $this->view->assignMultiple($variables);
+            $moduleTemplate->setContent($this->view->render());
+            return $this->htmlResponse($moduleTemplate->renderContent());
+        }
+
+        // TYPO3 v13+: the module template renders the extension template with the core "Module" layout
+        $variables['layout'] = 'Module';
+        $moduleTemplate->assignMultiple($variables);
+
+        return $moduleTemplate->renderResponse('Dashboard/Analytics');
+    }
+
+    /**
+     * Adds the zone and period selectors to the standard module docheader.
+     *
+     * @param array<int|string, string> $periods
+     */
+    protected function addDocHeaderControls(ModuleTemplate $moduleTemplate, ?string $defaultIdentifier, array $periods): void
+    {
+        $buttonBar = $moduleTemplate->getDocHeaderComponent()->getButtonBar();
+
+        if (count($this->zones) > 1) {
+            $options = '';
+            foreach ($this->zones as $identifier => $zone) {
+                $options .= '<option value="' . htmlspecialchars((string)$identifier) . '">' . htmlspecialchars((string)$zone) . '</option>';
+            }
+            $html = '<select id="zone" class="form-select form-select-sm">' . $options . '</select>';
+        } else {
+            $html = '<strong>' . htmlspecialchars((string)($this->zones[$defaultIdentifier] ?? '')) . '</strong>'
+                . '<input type="hidden" id="zone" value="' . htmlspecialchars((string)$defaultIdentifier) . '">';
+        }
+        $zoneControl = (new UnwrappedHtmlButton())->setHtmlSource($html);
+        $buttonBar->addButton($zoneControl, ButtonBar::BUTTON_POSITION_LEFT, 1);
+
+        $options = '';
+        foreach ($periods as $value => $label) {
+            $selected = (string)$value === '1440' ? ' selected' : '';
+            $options .= '<option value="' . htmlspecialchars((string)$value) . '"' . $selected . '>' . htmlspecialchars((string)$label) . '</option>';
+        }
+        $periodControl = (new UnwrappedHtmlButton())
+            ->setHtmlSource('<select id="period" class="form-select form-select-sm">' . $options . '</select>');
+        $buttonBar->addButton($periodControl, ButtonBar::BUTTON_POSITION_RIGHT, 1);
     }
 
     /**

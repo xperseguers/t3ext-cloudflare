@@ -15,8 +15,8 @@ declare(strict_types=1);
  * The TYPO3 project - inspiring people to share!
  */
 
-use TYPO3\CMS\Core\Imaging\IconProvider\BitmapIconProvider;
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
+use TYPO3\CMS\Core\Information\Typo3Version;
 
 return [
     'cloudflare-direct' => [
@@ -32,7 +32,13 @@ return [
         'source' => 'EXT:cloudflare/Resources/Public/Icons/online.svg',
     ],
     'cloudflare-module' => [
-        'provider' => BitmapIconProvider::class,
-        'source' => 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare.png',
+        'provider' => SvgIconProvider::class,
+        'source' => (new Typo3Version())->getMajorVersion() >= 13
+            ? 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare.svg'
+            : 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare-v12.svg',
+    ],
+    'module-cloudflare-analytics' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:cloudflare/Resources/Public/Icons/module-analytics.svg',
     ],
 ];
