@@ -18,6 +18,19 @@ declare(strict_types=1);
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 use TYPO3\CMS\Core\Information\Typo3Version;
 
+$typo3Version = (new Typo3Version())->getMajorVersion();
+switch (true) {
+    case $typo3Version === 12:
+        $moduleIcon = 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare-v12.svg';
+        break;
+    case $typo3Version === 13:
+        $moduleIcon = 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare-v13.svg';
+        break;
+    default:
+        $moduleIcon = 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare.svg';
+        break;
+}
+
 return [
     'cloudflare-direct' => [
         'provider' => SvgIconProvider::class,
@@ -33,12 +46,12 @@ return [
     ],
     'cloudflare-module' => [
         'provider' => SvgIconProvider::class,
-        'source' => (new Typo3Version())->getMajorVersion() >= 13
-            ? 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare.svg'
-            : 'EXT:cloudflare/Resources/Public/Icons/module-cloudflare-v12.svg',
+        'source' => $moduleIcon,
     ],
     'module-cloudflare-analytics' => [
         'provider' => SvgIconProvider::class,
-        'source' => 'EXT:cloudflare/Resources/Public/Icons/module-analytics.svg',
+        'source' => $typo3Version >= 14
+            ? 'EXT:cloudflare/Resources/Public/Icons/module-analytics.svg'
+            : 'EXT:cloudflare/Resources/Public/Icons/module-analytics-v13.svg',
     ],
 ];
