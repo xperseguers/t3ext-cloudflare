@@ -160,7 +160,7 @@ class TCEmain
                     if ($ret['success']) {
                         $beUser->writelog(4, 1, 0, 0, 'User %s cleared the cache on Cloudflare (domain: "%s")', [$beUser->user['username'], $zoneName]);
                     } else {
-                        $beUser->writelog(4, 1, 1, 0, 'User %s failed to clear the cache on Cloudflare (domain: "%s"): %s', [$beUser->user['username'], $zoneName, implode(LF, $ret['errors'])]);
+                        $beUser->writelog(4, 1, 1, 0, 'User %s failed to clear the cache on Cloudflare (domain: "%s"): %s', [$beUser->user['username'], $zoneName, $this->formatErrors($ret['errors'] ?? [])]);
                     }
                 }
             } catch (\RuntimeException $e) {
@@ -169,6 +169,27 @@ class TCEmain
                 }
             }
         }
+    }
+
+    /**
+     * Converts the errors returned by Cloudflare's API (arrays with "code" and "message")
+     * to a string.
+     *
+     * @param array $errors
+     * @return string
+     */
+    protected function formatErrors(array $errors): string
+    {
+        $messages = [];
+        foreach ($errors as $error) {
+            if (is_array($error)) {
+                $message = trim(($error['code'] ?? '') . ' ' . ($error['message'] ?? ''));
+                $messages[] = $message !== '' ? $message : json_encode($error);
+            } else {
+                $messages[] = (string)$error;
+            }
+        }
+        return implode(LF, $messages);
     }
 
     /**
@@ -273,7 +294,7 @@ class TCEmain
                     if ($ret['success']) {
                         $beUser->writelog(4, 1, 0, 0, 'User %s cleared the cache on Cloudflare using Cache-Tag (domain: "%s")', [$beUser->user['username'], $zoneName]);
                     } else {
-                        $beUser->writelog(4, 1, 1, 0, 'User %s failed to clear the cache on Cloudflare using Cache-Tag (domain: "%s"): %s', [$beUser->user['username'], $zoneName, implode(LF, $ret['errors'])]);
+                        $beUser->writelog(4, 1, 1, 0, 'User %s failed to clear the cache on Cloudflare using Cache-Tag (domain: "%s"): %s', [$beUser->user['username'], $zoneName, $this->formatErrors($ret['errors'] ?? [])]);
                     }
                 }
             } catch (\RuntimeException $e) {
