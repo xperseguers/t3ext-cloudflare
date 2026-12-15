@@ -175,7 +175,7 @@ class TCEmain
      * Converts the errors returned by Cloudflare's API (arrays with "code" and "message")
      * to a string.
      *
-     * @param array $errors
+     * @param array<int, array{code?: int|string, message?: string}|string> $errors
      * @return string
      */
     protected function formatErrors(array $errors): string
